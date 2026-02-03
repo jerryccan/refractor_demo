@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Refractor 懒加载示例</title>
+    <link rel="stylesheet" href="https://unpkg.com/prismjs@1.29.0/themes/prism.min.css" />
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; }
+      label { display:block; margin: 12px 0 4px; }
+      textarea { width: 100%; height: 160px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace; }
+      pre { padding: 16px; border-radius: 8px; }
+      .row { display:flex; gap:12px; align-items:center; }
+    </style>
+  </head>
+  <body>
+    <h1>Refractor 懒加载示例（浏览器端 ESM）</h1>
+
+    <div class="row">
+      <label for="lang">选择语言：</label>
+      <select id="lang">
+        <option value="typescript" selected>TypeScript</option>
+        <option value="javascript">JavaScript</option>
+        <option value="python">Python</option>
+        <option value="go">Go</option>
+        <option value="rust">Rust</option>
+      </select>
+      <button id="go">高亮</button>
+    </div>
+
+    <label for="src">源代码：</label>
+    <textarea id="src">function add(a: number, b: number) {
+  return a + b
+}
+
+const sum: number = add(1, 2)
+console.log(sum)
+    </textarea>
+
+    <h2>结果</h2>
+    <pre><code id="out"></code></pre>
+
+    <script type="module">
+      // 仅加载核心，按需加载语言包
+      import { highlight, register } from 'https://esm.sh/refractor@4.8.0/core';
+      import { toHtml } from 'https://esm.sh/hast-util-to-html@9.0.0';
+
+      // 语言依赖（最少化处理）：TypeScript 依赖 JavaScript
+      const deps = { typescript: ['javascript'] };
+
+      // 已加载语言的缓存集合
+      const loaded = new Set();
+
+      // 动态加载并注册某语言
+      async function ensureLanguage(lang) {
+        // 加载语言依赖
+        const need = deps[lang] || [];
+        for (const d of need) {
+          if (!loaded.has(d)) {
+            const mod = await import(`https://esm.sh/refractor@4.8.0/lang/${d}`);
+            register(mod.default);
+            loaded.add(d);
+          }
+        }
+
+        // 本体语言
+        if (!loaded.has(lang)) {
+          const mod = await import(`https://esm.sh/refractor@4.8.0/lang/${lang}`);
+          register(mod.default);
+          loaded.add(lang);
+        }
+      }
+
+      async function doHighlight() {
+        const lang = document.getElementById('lang').value;
+        const code = document.getElementById('src').value;
+        try {
+          await ensureLanguage(lang);
+          const nodes = highlight(code, lang);
+          const html = toHtml({ type: 'root', children: nodes });
+          const out = document.getElementById('out');
+          out.className = `language-${lang}`;
+          out.innerHTML = html;
+        } catch (err) {
+          console.error(err);
+          alert('高亮失败：' + err);
+        }
+      }
+
+      document.getElementById('go').addEventListener('click', doHighlight);
+
+      // 首次渲染
+      doHighlight();
+    </script>
+  </body>
+  </html>
+

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PrismJS vs Refractor 对比 Demo</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/prismjs@1.29.0/themes/prism.min.css"
+    />
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        margin: 24px;
+        max-width: 1000px;
+        margin: auto;
+        padding: 20px;
+      }
+      textarea {
+        width: 100%;
+        height: 120px;
+        font-family: ui-monospace, monospace;
+        margin-bottom: 20px;
+      }
+      .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .box {
+        border: 1px solid #ddd;
+        padding: 15px;
+        border-radius: 8px;
+        background: #f9f9f9;
+      }
+      h3 {
+        margin-top: 0;
+      }
+      pre {
+        padding: 16px;
+        border-radius: 8px;
+        overflow: auto;
+        background: #f5f2f0;
+      }
+      .label {
+        font-weight: bold;
+        margin-bottom: 8px;
+        display: block;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>PrismJS vs Refractor 对比</h1>
+    <div style="margin-bottom: 20px; color: #666; font-size: 14px">
+      <span>PrismJS 版本: <span id="prism-version">loading...</span></span> |
+      <span
+        >Refractor 版本: <span id="refractor-version">loading...</span></span
+      >
+    </div>
+
+    <label class="label" for="src">输入代码 (Bash)：</label>
+    <textarea id="src">
+#!/bin/bash
+
+# 使用 node -e 执行内联的 JavaScript 代码
+node -e "console.log('Hello World from Node.js in Bash!')"</textarea
+    >
+
+    <div class="container">
+      <div class="box">
+        <h3>PrismJS</h3>
+        <span class="label">输出格式: HTML 字符串</span>
+        <pre><code id="prism-out" class="language-bash"></code></pre>
+        <hr />
+        <span class="label">原始 HTML (用于观察标签):</span>
+        <code
+          id="prism-raw"
+          style="
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-size: 12px;
+            color: #444;
+          "
+        ></code>
+      </div>
+
+      <div class="box">
+        <h3>Refractor</h3>
+        <span class="label">输出格式: HAST (JSON AST)</span>
+        <pre><code id="refractor-out" class="language-bash"></code></pre>
+        <hr />
+        <span class="label">HAST 树结构 (部分):</span>
+        <pre
+          id="refractor-ast"
+          style="font-size: 12px; background: #eee; color: #444"
+        ></pre>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
